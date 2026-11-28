@@ -9,4 +9,9 @@ class District extends Model
     protected $fillable = [
         'name',
     ];
+
+    public function barbershops()
+    {
+        return $this->hasMany(Barbershop::class, 'district_id');
+    }
 }

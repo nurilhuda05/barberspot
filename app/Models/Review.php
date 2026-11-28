@@ -13,4 +13,14 @@ class Review extends Model
         'comment',
         'status',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function barbershop()
+    {
+        return $this->belongsTo(Barbershop::class, 'barbershop_id');
+    }
 }

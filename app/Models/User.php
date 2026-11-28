@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['google_id', 'name', 'email', 'password', 'avatar', 'role'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -28,5 +28,30 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function barbershops()
+    {
+        return $this->hasMany(Barbershop::class, 'owner_id');
+    }
+
+    public function managerApplications()
+    {
+        return $this->hasMany(ManagerApplication::class, 'user_id');
+    }
+
+    public function reviewedApplications()
+    {
+        return $this->hasMany(ManagerApplication::class, 'reviewed_by');
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class, 'user_id');
+    }
+
+    public function favorites()
+    {
+        return $this->hasMany(Favorite::class, 'user_id');
     }
 }

@@ -12,4 +12,9 @@ class Service extends Model
         'description',
         'price',
     ];
+
+    public function barbershop()
+    {
+        return $this->belongsTo(Barbershop::class, 'barbershop_id');
+    }
 }

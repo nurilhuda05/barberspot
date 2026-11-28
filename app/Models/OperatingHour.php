@@ -17,4 +17,9 @@ class OperatingHour extends Model
     protected $casts = [
         'is_closed' => 'boolean',
     ];
+
+    public function barbershop()
+    {
+        return $this->belongsTo(Barbershop::class, 'barbershop_id');
+    }
 }

@@ -10,4 +10,9 @@ class BarbershopPhoto extends Model
         'barbershop_id',
         'image_path',
     ];
+
+    public function barbershop()
+    {
+        return $this->belongsTo(Barbershop::class, 'barbershop_id');
+    }
 }
