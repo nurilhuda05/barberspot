@@ -85,16 +85,17 @@
                                 type="submit"
                                 class="inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold border transition {{ $isFavorited ? 'bg-amber-100 border-amber-300 text-amber-900 hover:bg-amber-200' : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-100' }}"
                             >
-                                {{ $isFavorited ? '★ Tersimpan di Favorit' : '☆ Simpan ke Favorit' }}
+                                {{ $isFavorited ? '★ Tersimpan di Favorit' : '☆ Tambahkan ke Favorit' }}
                             </button>
                         </form>
                     @else
-                        <a
-                            href="{{ route('login') }}"
+                        <button
+                            type="button"
+                            onclick="openLoginRequiredModal('Perlu login untuk bisa menyimpan ke favorit')"
                             class="inline-flex items-center justify-center rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2.5 text-sm transition"
                         >
-                            ☆ Masuk untuk Favorit
-                        </a>
+                            ☆ Tambahkan ke Favorit
+                        </button>
                     @endauth
 
                     @if ($barbershop->latitude && $barbershop->longitude)
@@ -221,12 +222,13 @@
                             <p class="text-sm text-slate-600">
                                 Silakan masuk terlebih dahulu untuk memberikan rating dan ulasan.
                             </p>
-                            <a
-                                href="{{ route('login') }}"
+                            <button
+                                type="button"
+                                onclick="openLoginRequiredModal('Perlu login untuk mengirim ulasan')"
                                 class="inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 text-xs transition whitespace-nowrap"
                             >
-                                Masuk Sekarang
-                            </a>
+                                Masuk
+                            </button>
                         </div>
                     @endauth
 
@@ -293,5 +295,9 @@
             </aside>
         </div>
     </main>
+
+    @include('components.login-required-modal', [
+        'message' => 'Perlu login untuk bisa menyimpan ke favorit',
+    ])
 </body>
 </html>
