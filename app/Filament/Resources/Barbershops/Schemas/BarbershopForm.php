@@ -6,6 +6,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class BarbershopForm
 {
@@ -14,8 +15,12 @@ class BarbershopForm
         return $schema
             ->components([
                 Select::make('owner_id')
-                    ->label('Pemilik (Manager)')
-                    ->relationship('owner', 'name')
+                    ->label('Pemilik')
+                    ->relationship(
+                        name: 'owner',
+                        titleAttribute: 'name',
+                        modifyQueryUsing: fn (Builder $query) => $query->where('role', 'barbershop'),
+                    )
                     ->searchable()
                     ->preload()
                     ->required(),
