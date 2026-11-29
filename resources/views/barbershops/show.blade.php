@@ -14,10 +14,6 @@
             </a>
 
             <div class="flex items-center gap-3">
-                <span class="text-xs font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
-                    Terverifikasi
-                </span>
-
                 @auth
                     <span class="hidden sm:inline text-xs text-slate-600">
                         Halo, <strong>{{ auth()->user()->name }}</strong>
@@ -38,13 +34,6 @@
     </nav>
 
     <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
-        {{-- Notifikasi Status & Error Validasi --}}
-        @if (session('status'))
-            <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-medium text-emerald-800">
-                {{ session('status') }}
-            </div>
-        @endif
-
         @if ($errors->any())
             <div class="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">
                 <ul class="list-disc list-inside space-y-1">
@@ -295,6 +284,48 @@
             </aside>
         </div>
     </main>
+
+    {{-- Popup Notifikasi Status --}}
+    @if (session('status'))
+        @php
+            $isRemoval = str_contains(strval(session('status')), 'dihapus') || str_contains(strval(session('status')), 'hapus');
+        @endphp
+        <div
+            id="statusPopup"
+            class="fixed top-5 right-5 left-5 sm:left-auto sm:right-6 sm:max-w-md z-50 flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-xl transition-all duration-300 {{ $isRemoval ? 'bg-rose-50 border border-rose-300 text-rose-900' : 'bg-emerald-50 border border-emerald-300 text-emerald-900' }}"
+            role="status"
+        >
+            <div class="flex items-center gap-2.5">
+                @if ($isRemoval)
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-200 text-rose-800 text-xs font-bold">
+                        ✕
+                    </span>
+                @else
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-200 text-emerald-800 text-xs font-bold">
+                        ✓
+                    </span>
+                @endif
+                <span>{{ session('status') }}</span>
+            </div>
+            <button
+                type="button"
+                onclick="document.getElementById('statusPopup')?.remove()"
+                class="text-xl leading-none font-bold p-1 transition {{ $isRemoval ? 'text-rose-700 hover:text-rose-950' : 'text-emerald-700 hover:text-emerald-950' }}"
+                aria-label="Tutup"
+            >
+                &times;
+            </button>
+        </div>
+        <script>
+            setTimeout(() => {
+                const popup = document.getElementById('statusPopup');
+                if (popup) {
+                    popup.classList.add('opacity-0', '-translate-y-2');
+                    setTimeout(() => popup.remove(), 300);
+                }
+            }, 3500);
+        </script>
+    @endif
 
     @include('components.login-required-modal', [
         'message' => 'Perlu login untuk bisa menyimpan ke favorit',
