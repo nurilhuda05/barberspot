@@ -23,6 +23,7 @@ Route::middleware('guest')->group(function () {
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+
             return redirect()->intended(route('barbershops.index'));
         }
 
@@ -33,6 +34,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
     Route::post('/barbershops/{barbershop}/reviews', [ReviewController::class, 'store'])->name('barbershops.reviews.store');
     Route::post('/barbershops/{barbershop}/favorite', [FavoriteController::class, 'toggle'])->name('barbershops.favorite.toggle');
 
@@ -40,6 +42,7 @@ Route::middleware('auth')->group(function () {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('barbershops.index');
     })->name('logout');
 });

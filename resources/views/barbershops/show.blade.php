@@ -18,6 +18,9 @@
                     <span class="hidden sm:inline text-xs text-slate-600">
                         Halo, <strong>{{ auth()->user()->name }}</strong>
                     </span>
+                    <a href="{{ route('favorites.index') }}" class="text-xs font-semibold text-amber-700 hover:underline">
+                        Favorit Saya
+                    </a>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="text-xs font-semibold text-slate-600 hover:text-rose-600">

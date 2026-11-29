@@ -22,6 +22,12 @@
                         <span class="text-xs sm:text-sm text-slate-200">
                             Halo, <strong class="font-semibold text-white">{{ auth()->user()->name }}</strong>
                         </span>
+                        <a
+                            href="{{ route('favorites.index') }}"
+                            class="inline-flex items-center justify-center rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3.5 py-2 text-sm transition"
+                        >
+                            Favorit Saya
+                        </a>
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
                             <button
@@ -119,66 +125,7 @@
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach ($barbershops as $barbershop)
-                    @php
-                        $firstPhoto = $barbershop->photos->first()?->image_path;
-                    @endphp
-                    <article class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-                        <div class="h-44 bg-slate-200 overflow-hidden">
-                            @if ($firstPhoto)
-                                <img
-                                    src="{{ asset('storage/' . $firstPhoto) }}"
-                                    alt="{{ $barbershop->name }}"
-                                    class="w-full h-full object-cover"
-                                >
-                            @else
-                                <div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">
-                                    Belum ada foto
-                                </div>
-                            @endif
-                        </div>
-
-                        <div class="p-5 flex-1 flex flex-col justify-between">
-                            <div>
-                                <div class="flex items-center justify-between gap-2 mb-2">
-                                    <span class="text-xs font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                                        {{ $barbershop->category }}
-                                    </span>
-                                    <span class="text-xs text-slate-500">
-                                        Kec. {{ $barbershop->district?->name ?? '-' }}
-                                    </span>
-                                </div>
-
-                                <h3 class="text-lg font-bold text-slate-900">
-                                    <a href="{{ route('barbershops.show', $barbershop) }}" class="hover:text-amber-600 transition">
-                                        {{ $barbershop->name }}
-                                    </a>
-                                </h3>
-
-                                <p class="text-sm text-slate-600 mt-1 line-clamp-2">
-                                    {{ $barbershop->address }}
-                                </p>
-
-                                @if ($barbershop->facilities->isNotEmpty())
-                                    <div class="flex flex-wrap gap-1.5 mt-3">
-                                        @foreach ($barbershop->facilities->take(4) as $facility)
-                                            <span class="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded">
-                                                {{ $facility->name }}
-                                            </span>
-                                        @endforeach
-                                    </div>
-                                @endif
-                            </div>
-
-                            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
-                                <span class="text-xs text-slate-500">
-                                    {{ $barbershop->phone ?: 'Kontak belum tersedia' }}
-                                </span>
-                                <a href="{{ route('barbershops.show', $barbershop) }}" class="text-sm font-semibold text-amber-600 hover:text-amber-700">
-                                    Lihat Detail →
-                                </a>
-                            </div>
-                        </div>
-                    </article>
+                    <x-barbershop-card :barbershop="$barbershop" />
                 @endforeach
             </div>
 

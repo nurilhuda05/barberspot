@@ -8,6 +8,22 @@ use Illuminate\Http\Request;
 
 class FavoriteController extends Controller
 {
+    public function index(Request $request)
+    {
+        $barbershops = Barbershop::query()
+            ->where('verification_status', 'verified')
+            ->whereHas('favorites', function ($query) use ($request) {
+                $query->where('user_id', $request->user()->id);
+            })
+            ->with(['district', 'facilities', 'photos'])
+            ->latest()
+            ->paginate(9);
+
+        return view('barbershops.favorites', [
+            'barbershops' => $barbershops,
+        ]);
+    }
+
     public function toggle(Request $request, Barbershop $barbershop)
     {
         abort_unless($barbershop->verification_status === 'verified', 404);
