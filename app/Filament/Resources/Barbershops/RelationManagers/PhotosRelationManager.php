@@ -24,6 +24,7 @@ class PhotosRelationManager extends RelationManager
                 FileUpload::make('image_path')
                     ->label('Foto Barbershop')
                     ->image()
+                    ->disk('public')
                     ->directory('barbershop-photos')
                     ->required()
                     ->columnSpanFull(),
@@ -36,6 +37,7 @@ class PhotosRelationManager extends RelationManager
             ->columns([
                 ImageColumn::make('image_path')
                     ->label('Foto')
+                    ->disk('public')
                     ->square(),
             ])
             ->headerActions([
