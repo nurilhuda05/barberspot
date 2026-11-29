@@ -17,7 +17,6 @@ return new class extends Migration
             $table->foreignId('barbershop_id')->constrained('barbershops')->cascadeOnDelete();
             $table->tinyInteger('rating');
             $table->text('comment')->nullable();
-            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
             $table->timestamps();
         });
     }

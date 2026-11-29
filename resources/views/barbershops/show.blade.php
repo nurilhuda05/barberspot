@@ -117,7 +117,7 @@
                 <div class="pt-6 border-t border-slate-100">
                     <h2 class="text-lg font-bold text-slate-900 mb-3">Ulasan Pengunjung</h2>
                     @if ($barbershop->reviews->isEmpty())
-                        <p class="text-sm text-slate-500">Belum ada ulasan yang disetujui untuk barbershop ini.</p>
+                        <p class="text-sm text-slate-500">Belum ada ulasan untuk barbershop ini.</p>
                     @else
                         <div class="space-y-4">
                             @foreach ($barbershop->reviews as $review)

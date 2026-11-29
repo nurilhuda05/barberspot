@@ -37,16 +37,6 @@ class ReviewForm
                     ])
                     ->required(),
 
-                Select::make('status')
-                    ->label('Status Moderasi')
-                    ->options([
-                        'pending' => 'Pending',
-                        'approved' => 'Approved',
-                        'rejected' => 'Rejected',
-                    ])
-                    ->default('pending')
-                    ->required(),
-
                 Textarea::make('comment')
                     ->label('Komentar Ulasan')
                     ->rows(3)

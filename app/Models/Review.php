@@ -11,7 +11,6 @@ class Review extends Model
         'barbershop_id',
         'rating',
         'comment',
-        'status',
     ];
 
     public function user()

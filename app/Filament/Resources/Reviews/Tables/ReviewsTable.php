@@ -35,11 +35,6 @@ class ReviewsTable
                     ->limit(40)
                     ->placeholder('-'),
 
-                TextColumn::make('status')
-                    ->label('Status')
-                    ->badge()
-                    ->sortable(),
-
                 TextColumn::make('created_at')
                     ->label('Tanggal')
                     ->dateTime('d M Y')
