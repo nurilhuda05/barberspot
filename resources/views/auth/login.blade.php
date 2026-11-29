@@ -18,6 +18,12 @@
             </p>
         </div>
 
+        @if (session('status'))
+            <div class="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-sm font-medium text-emerald-800">
+                {{ session('status') }}
+            </div>
+        @endif
+
         @if ($errors->any())
             <div class="mb-4 rounded-lg bg-rose-50 border border-rose-200 p-3 text-sm text-rose-700">
                 {{ $errors->first() }}
@@ -36,6 +42,7 @@
                     value="{{ old('email') }}"
                     required
                     autofocus
+                    placeholder="nama@email.com"
                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none"
                 >
             </div>
@@ -47,6 +54,7 @@
                     id="password"
                     name="password"
                     required
+                    placeholder="••••••••"
                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none"
                 >
             </div>
@@ -65,6 +73,13 @@
                 Masuk
             </button>
         </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 text-center text-sm text-slate-600">
+            Belum punya akun?
+            <a href="{{ route('register') }}" class="font-semibold text-amber-600 hover:text-amber-700 hover:underline ml-1">
+                Daftar Akun
+            </a>
+        </div>
     </div>
 </body>
 </html>

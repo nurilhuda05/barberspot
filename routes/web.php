@@ -1,10 +1,15 @@
 <?php
 
+use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BarbershopCatalogController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ReviewController;
+use App\Mail\EmailVerificationCodeMail;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [BarbershopCatalogController::class, 'index'])->name('barbershops.index');
@@ -21,7 +26,29 @@ Route::middleware('guest')->group(function () {
             'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (Auth::validate($credentials)) {
+            $user = User::where('email', strtolower(trim($credentials['email'])))->first();
+
+            if ($user && $user->email_verified_at === null) {
+                $code = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+
+                $user->forceFill([
+                    'verification_code' => $code,
+                    'verification_code_expires_at' => now()->addMinutes(10),
+                ])->save();
+
+                try {
+                    Mail::to($user->email)->send(new EmailVerificationCodeMail($code, 10));
+                } catch (Throwable $e) {
+                    Log::error('Gagal mengirim email verifikasi saat login: '.$e->getMessage());
+                }
+
+                $request->session()->put('verification_email', $user->email);
+
+                return redirect()->route('verification.notice')->with('status', 'Akun Anda belum diverifikasi. Kode verifikasi OTP telah dikirimkan ke email Anda.');
+            }
+
+            Auth::attempt($credentials, $request->boolean('remember'));
             $request->session()->regenerate();
 
             return redirect()->intended(route('barbershops.index'));
@@ -30,7 +57,14 @@ Route::middleware('guest')->group(function () {
         return back()->withErrors([
             'email' => 'Email atau password tidak sesuai.',
         ])->onlyInput('email');
-    })->name('login.attempt');
+    })->name('login.attempt')->middleware('throttle:5,1');
+
+    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store')->middleware('throttle:6,1');
+
+    Route::get('/verify-email', [RegisteredUserController::class, 'showVerifyForm'])->name('verification.notice');
+    Route::post('/verify-email', [RegisteredUserController::class, 'verifyCode'])->name('verification.verify')->middleware('throttle:6,1');
+    Route::post('/verify-email/resend', [RegisteredUserController::class, 'resendCode'])->name('verification.resend')->middleware('throttle:3,1');
 });
 
 Route::middleware('auth')->group(function () {
