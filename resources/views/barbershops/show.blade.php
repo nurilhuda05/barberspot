@@ -8,17 +8,53 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
     <nav class="bg-white border-b border-slate-200">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
             <a href="{{ route('barbershops.index') }}" class="text-sm font-semibold text-slate-700 hover:text-amber-600">
                 ← Kembali ke Katalog
             </a>
-            <span class="text-xs font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
-                Terverifikasi
-            </span>
+
+            <div class="flex items-center gap-3">
+                <span class="text-xs font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                    Terverifikasi
+                </span>
+
+                @auth
+                    <span class="hidden sm:inline text-xs text-slate-600">
+                        Halo, <strong>{{ auth()->user()->name }}</strong>
+                    </span>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="text-xs font-semibold text-slate-600 hover:text-rose-600">
+                            Keluar
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="text-xs font-semibold text-amber-700 hover:underline">
+                        Masuk
+                    </a>
+                @endauth
+            </div>
         </div>
     </nav>
 
     <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+        {{-- Notifikasi Status & Error Validasi --}}
+        @if (session('status'))
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-medium text-emerald-800">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         {{-- Header & Galeri Foto --}}
         <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
             <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
@@ -40,16 +76,38 @@
                     @endif
                 </div>
 
-                @if ($barbershop->latitude && $barbershop->longitude)
-                    <a
-                        href="https://www.google.com/maps?q={{ $barbershop->latitude }},{{ $barbershop->longitude }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 transition"
-                    >
-                        Buka di Google Maps
-                    </a>
-                @endif
+                <div class="flex flex-wrap items-center gap-2">
+                    {{-- Tombol Simpan / Hapus Favorit --}}
+                    @auth
+                        <form action="{{ route('barbershops.favorite.toggle', $barbershop) }}" method="POST">
+                            @csrf
+                            <button
+                                type="submit"
+                                class="inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold border transition {{ $isFavorited ? 'bg-amber-100 border-amber-300 text-amber-900 hover:bg-amber-200' : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-100' }}"
+                            >
+                                {{ $isFavorited ? '★ Tersimpan di Favorit' : '☆ Simpan ke Favorit' }}
+                            </button>
+                        </form>
+                    @else
+                        <a
+                            href="{{ route('login') }}"
+                            class="inline-flex items-center justify-center rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2.5 text-sm transition"
+                        >
+                            ☆ Masuk untuk Favorit
+                        </a>
+                    @endauth
+
+                    @if ($barbershop->latitude && $barbershop->longitude)
+                        <a
+                            href="https://www.google.com/maps?q={{ $barbershop->latitude }},{{ $barbershop->longitude }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 transition"
+                        >
+                            Buka di Google Maps
+                        </a>
+                    @endif
+                </div>
             </div>
 
             @if ($barbershop->description)
@@ -74,7 +132,7 @@
         </section>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {{-- Layanan & Tarif --}}
+            {{-- Layanan, Fasilitas & Ulasan --}}
             <section class="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
                 <div>
                     <h2 class="text-lg font-bold text-slate-900 mb-3">Fasilitas</h2>
@@ -114,8 +172,64 @@
                     @endif
                 </div>
 
-                <div class="pt-6 border-t border-slate-100">
-                    <h2 class="text-lg font-bold text-slate-900 mb-3">Ulasan Pengunjung</h2>
+                {{-- Ulasan Pengunjung & Form Kirim Ulasan --}}
+                <div class="pt-6 border-t border-slate-100 space-y-6">
+                    <h2 class="text-lg font-bold text-slate-900">Ulasan Pengunjung ({{ $barbershop->reviews->count() }})</h2>
+
+                    @auth
+                        <form action="{{ route('barbershops.reviews.store', $barbershop) }}" method="POST" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                            @csrf
+                            <h3 class="text-sm font-bold text-slate-900">Tulis Ulasan Anda</h3>
+
+                            <div>
+                                <label for="rating" class="block text-xs font-semibold text-slate-700 mb-1">Rating (1 - 5)</label>
+                                <select
+                                    id="rating"
+                                    name="rating"
+                                    required
+                                    class="w-full sm:w-48 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-amber-500 focus:outline-none"
+                                >
+                                    <option value="">Pilih rating...</option>
+                                    <option value="5" @selected(old('rating') == '5')>5 - Sangat Bagus</option>
+                                    <option value="4" @selected(old('rating') == '4')>4 - Bagus</option>
+                                    <option value="3" @selected(old('rating') == '3')>3 - Cukup</option>
+                                    <option value="2" @selected(old('rating') == '2')>2 - Kurang</option>
+                                    <option value="1" @selected(old('rating') == '1')>1 - Sangat Kurang</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="comment" class="block text-xs font-semibold text-slate-700 mb-1">Komentar (Opsional)</label>
+                                <textarea
+                                    id="comment"
+                                    name="comment"
+                                    rows="3"
+                                    placeholder="Bagikan pengalaman cukur, pelayanan, atau suasana barbershop..."
+                                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-amber-500 focus:outline-none"
+                                >{{ old('comment') }}</textarea>
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 text-sm transition"
+                            >
+                                Kirim Ulasan
+                            </button>
+                        </form>
+                    @else
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <p class="text-sm text-slate-600">
+                                Silakan masuk terlebih dahulu untuk memberikan rating dan ulasan.
+                            </p>
+                            <a
+                                href="{{ route('login') }}"
+                                class="inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 text-xs transition whitespace-nowrap"
+                            >
+                                Masuk Sekarang
+                            </a>
+                        </div>
+                    @endauth
+
                     @if ($barbershop->reviews->isEmpty())
                         <p class="text-sm text-slate-500">Belum ada ulasan untuk barbershop ini.</p>
                     @else

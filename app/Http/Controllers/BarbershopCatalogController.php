@@ -46,7 +46,7 @@ class BarbershopCatalogController extends Controller
         ]);
     }
 
-    public function show(Barbershop $barbershop)
+    public function show(Request $request, Barbershop $barbershop)
     {
         abort_unless($barbershop->verification_status === 'verified', 404);
 
@@ -58,12 +58,20 @@ class BarbershopCatalogController extends Controller
             'operatingHours',
             'photos',
             'reviews' => function ($query) {
-                $query->where('status', 'approved')->with('user')->latest();
+                $query->with('user')->latest();
             },
         ]);
 
+        $isFavorited = false;
+        if ($request->user()) {
+            $isFavorited = $barbershop->favorites()
+                ->where('user_id', $request->user()->id)
+                ->exists();
+        }
+
         return view('barbershops.show', [
             'barbershop' => $barbershop,
+            'isFavorited' => $isFavorited,
         ]);
     }
 }

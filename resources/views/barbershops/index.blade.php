@@ -13,12 +13,33 @@
                 <div>
                     <h1 class="text-2xl md:text-3xl font-bold tracking-tight">BarberSpot</h1>
                     <p class="text-slate-300 mt-1 text-sm md:text-base">
-                        Temukan barbershop terverifikasi di seluruh wilayah Kabupaten Malang
+                        Temukan barbershop di seluruh wilayah Kabupaten Malang
                     </p>
                 </div>
-                <a href="/admin" class="inline-flex items-center justify-center rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 text-sm transition">
-                    Panel Admin
-                </a>
+
+                <div class="flex items-center gap-3 self-start md:self-auto">
+                    @auth
+                        <span class="text-xs sm:text-sm text-slate-200">
+                            Halo, <strong class="font-semibold text-white">{{ auth()->user()->name }}</strong>
+                        </span>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button
+                                type="submit"
+                                class="inline-flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold px-4 py-2 text-sm transition"
+                            >
+                                Keluar
+                            </button>
+                        </form>
+                    @else
+                        <a
+                            href="{{ route('login') }}"
+                            class="inline-flex items-center justify-center rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 text-sm transition"
+                        >
+                            Masuk
+                        </a>
+                    @endauth
+                </div>
             </div>
 
             {{-- Form Pencarian & Filter --}}
