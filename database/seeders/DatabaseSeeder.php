@@ -14,8 +14,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            DistrictSeeder::class,
-            FacilitySeeder::class,
+            KecamatanSeeder::class,
+            FasilitasSeeder::class,
         ]);
 
         User::firstOrCreate(

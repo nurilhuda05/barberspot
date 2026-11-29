@@ -7,14 +7,14 @@
 
 @php
     $currentRoute = request()->route() ? request()->route()->getName() : null;
-    $resolvedBackUrl = $backUrl ?? ($currentRoute && $currentRoute !== 'barbershops.index' ? route('barbershops.index') : null);
+    $resolvedBackUrl = $backUrl ?? ($currentRoute && !in_array($currentRoute, ['katalog.index', 'barbershops.index'], true) ? route('katalog.index') : null);
 @endphp
 
 <header class="bg-slate-900 text-white">
     <div class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <a href="{{ route('barbershops.index') }}" class="inline-block group">
+                <a href="{{ route('katalog.index') }}" class="inline-block group">
                     <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white group-hover:text-amber-400 transition">
                         {{ $title }}
                     </h1>
@@ -38,7 +38,7 @@
                 @endif
 
                 @auth
-                    <x-user-dropdown />
+                    <x-dropdown-pengguna />
                 @else
                     <a
                         href="{{ route('login') }}"

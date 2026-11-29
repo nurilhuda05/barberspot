@@ -9,7 +9,7 @@
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex items-center justify-center px-4 py-8">
     <div class="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
         <div class="mb-6">
-            <a href="{{ route('barbershops.index') }}" class="text-xs font-semibold text-amber-600 hover:underline">
+            <a href="{{ route('katalog.index') }}" class="text-xs font-semibold text-amber-600 hover:underline">
                 ← Kembali ke Katalog
             </a>
             <h1 class="text-2xl font-bold text-slate-900 mt-2">Verifikasi Email</h1>

@@ -38,28 +38,28 @@ class User extends Authenticatable implements FilamentUser
         return $this->role === 'admin';
     }
 
-    public function barbershops()
+    public function barbershop()
     {
-        return $this->hasMany(Barbershop::class, 'owner_id');
+        return $this->hasMany(Barbershop::class, 'pengelola_id');
     }
 
-    public function managerApplications()
+    public function pengajuanPengelola()
     {
-        return $this->hasMany(ManagerApplication::class, 'user_id');
+        return $this->hasMany(PengajuanPengelola::class, 'user_id');
     }
 
-    public function reviewedApplications()
+    public function pengajuanDitinjau()
     {
-        return $this->hasMany(ManagerApplication::class, 'reviewed_by');
+        return $this->hasMany(PengajuanPengelola::class, 'ditinjau_oleh');
     }
 
-    public function reviews()
+    public function ulasan()
     {
-        return $this->hasMany(Review::class, 'user_id');
+        return $this->hasMany(Ulasan::class, 'user_id');
     }
 
-    public function favorites()
+    public function favorit()
     {
-        return $this->hasMany(Favorite::class, 'user_id');
+        return $this->hasMany(Favorit::class, 'user_id');
     }
 }

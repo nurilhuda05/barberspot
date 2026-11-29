@@ -1,11 +1,11 @@
 <?php
 
 use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\BarbershopCatalogController;
-use App\Http\Controllers\BarbershopOwnerController;
-use App\Http\Controllers\FavoriteController;
-use App\Http\Controllers\ManagerApplicationController;
-use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\FavoritController;
+use App\Http\Controllers\KatalogBarbershopController;
+use App\Http\Controllers\PengajuanPengelolaController;
+use App\Http\Controllers\PengelolaBarbershopController;
+use App\Http\Controllers\UlasanController;
 use App\Mail\EmailVerificationCodeMail;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -14,8 +14,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [BarbershopCatalogController::class, 'index'])->name('barbershops.index');
-Route::get('/barbershops/{barbershop}', [BarbershopCatalogController::class, 'show'])->name('barbershops.show');
+// Katalog Publik
+Route::get('/', [KatalogBarbershopController::class, 'index'])->name('katalog.index');
+Route::get('/barbershop/{barbershop}', [KatalogBarbershopController::class, 'detail'])->name('katalog.detail');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', function () {
@@ -53,7 +54,7 @@ Route::middleware('guest')->group(function () {
             Auth::attempt($credentials, $request->boolean('remember'));
             $request->session()->regenerate();
 
-            return redirect()->intended(route('barbershops.index'));
+            return redirect()->intended(route('katalog.index'));
         }
 
         return back()->withErrors([
@@ -70,28 +71,29 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    // Alur Tahap 1: Pengajuan Menjadi Pengelola Barbershop
-    Route::get('/manager/apply', [ManagerApplicationController::class, 'create'])->name('manager.apply');
-    Route::post('/manager/apply', [ManagerApplicationController::class, 'store'])->name('manager.store');
-    Route::get('/manager/status', [ManagerApplicationController::class, 'status'])->name('manager.status');
+    // Pengajuan Menjadi Pengelola Barbershop
+    Route::get('/pengajuan-pengelola', [PengajuanPengelolaController::class, 'create'])->name('pengajuan.formulir');
+    Route::post('/pengajuan-pengelola', [PengajuanPengelolaController::class, 'store'])->name('pengajuan.simpan');
+    Route::get('/pengajuan-pengelola/status', [PengajuanPengelolaController::class, 'status'])->name('pengajuan.status');
 
-    // Alur Tahap 2: Posting Tempat Barbershop & Dashboard (Setelah Disetujui Admin)
-    Route::get('/barbershop/register', [BarbershopOwnerController::class, 'create'])->name('barbershop.register');
-    Route::post('/barbershop/register', [BarbershopOwnerController::class, 'store'])->name('barbershop.store');
-    Route::get('/barbershop/dashboard', [BarbershopOwnerController::class, 'dashboard'])->name('barbershop.dashboard');
-    Route::get('/barbershop/{barbershop}/edit', [BarbershopOwnerController::class, 'edit'])->name('barbershop.edit');
-    Route::put('/barbershop/{barbershop}', [BarbershopOwnerController::class, 'update'])->name('barbershop.update');
-    Route::delete('/barbershop-photos/{photo}', [BarbershopOwnerController::class, 'destroyPhoto'])->name('barbershop.photo.destroy');
+    // Manajemen Barbershop oleh Pengelola
+    Route::get('/pengelola/daftar', [PengelolaBarbershopController::class, 'create'])->name('pengelola.daftar');
+    Route::post('/pengelola/daftar', [PengelolaBarbershopController::class, 'store'])->name('pengelola.simpan');
+    Route::get('/pengelola/dashboard', [PengelolaBarbershopController::class, 'dashboard'])->name('pengelola.dashboard');
+    Route::get('/pengelola/barbershop/{barbershop}/edit', [PengelolaBarbershopController::class, 'edit'])->name('pengelola.edit');
+    Route::put('/pengelola/barbershop/{barbershop}', [PengelolaBarbershopController::class, 'update'])->name('pengelola.perbarui');
+    Route::delete('/pengelola/foto/{foto}', [PengelolaBarbershopController::class, 'destroyPhoto'])->name('pengelola.foto.hapus');
 
-    Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
-    Route::post('/barbershops/{barbershop}/reviews', [ReviewController::class, 'store'])->name('barbershops.reviews.store');
-    Route::post('/barbershops/{barbershop}/favorite', [FavoriteController::class, 'toggle'])->name('barbershops.favorite.toggle');
+    // Favorit & Ulasan
+    Route::get('/favorit', [FavoritController::class, 'index'])->name('favorit.index');
+    Route::post('/barbershop/{barbershop}/ulasan', [UlasanController::class, 'store'])->name('katalog.ulasan.simpan');
+    Route::post('/barbershop/{barbershop}/favorit', [FavoritController::class, 'toggle'])->name('katalog.favorit.toggle');
 
     Route::post('/logout', function (Request $request) {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('barbershops.index');
+        return redirect()->route('katalog.index');
     })->name('logout');
 });

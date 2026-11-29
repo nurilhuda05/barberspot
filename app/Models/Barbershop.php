@@ -6,66 +6,68 @@ use Illuminate\Database\Eloquent\Model;
 
 class Barbershop extends Model
 {
+    protected $table = 'barbershop';
+
     protected $fillable = [
-        'owner_id',
-        'district_id',
-        'name',
-        'description',
-        'address',
-        'phone',
-        'category',
+        'pengelola_id',
+        'kecamatan_id',
+        'nama',
+        'deskripsi',
+        'alamat',
+        'telepon',
+        'kategori',
         'latitude',
         'longitude',
-        'verification_status',
+        'status_verifikasi',
     ];
 
-    public function getCategoryLabelAttribute(): string
+    public function getLabelKategoriAttribute(): string
     {
-        return match ($this->category) {
-            'women' => 'Wanita',
-            'man' => 'Pria',
-            'man and women' => 'Wanita dan Pria',
-            default => $this->category ?? '-',
+        return match ($this->kategori) {
+            'wanita' => 'Wanita',
+            'pria' => 'Pria',
+            'pria_dan_wanita' => 'Wanita dan Pria',
+            default => $this->kategori ?? '-',
         };
     }
 
-    public function owner()
+    public function pengelola()
     {
-        return $this->belongsTo(User::class, 'owner_id');
+        return $this->belongsTo(User::class, 'pengelola_id');
     }
 
-    public function district()
+    public function kecamatan()
     {
-        return $this->belongsTo(District::class, 'district_id');
+        return $this->belongsTo(Kecamatan::class, 'kecamatan_id');
     }
 
-    public function facilities()
+    public function fasilitas()
     {
-        return $this->belongsToMany(Facility::class, 'barbershop_facilities', 'barbershop_id', 'facility_id')->withTimestamps();
+        return $this->belongsToMany(Fasilitas::class, 'fasilitas_barbershop', 'barbershop_id', 'fasilitas_id')->withTimestamps();
     }
 
-    public function services()
+    public function layanan()
     {
-        return $this->hasMany(Service::class, 'barbershop_id');
+        return $this->hasMany(Layanan::class, 'barbershop_id');
     }
 
-    public function operatingHours()
+    public function jamOperasional()
     {
-        return $this->hasMany(OperatingHour::class, 'barbershop_id');
+        return $this->hasMany(JamOperasional::class, 'barbershop_id');
     }
 
-    public function photos()
+    public function foto()
     {
-        return $this->hasMany(BarbershopPhoto::class, 'barbershop_id');
+        return $this->hasMany(FotoBarbershop::class, 'barbershop_id');
     }
 
-    public function reviews()
+    public function ulasan()
     {
-        return $this->hasMany(Review::class, 'barbershop_id');
+        return $this->hasMany(Ulasan::class, 'barbershop_id');
     }
 
-    public function favorites()
+    public function favorit()
     {
-        return $this->hasMany(Favorite::class, 'barbershop_id');
+        return $this->hasMany(Favorit::class, 'barbershop_id');
     }
 }
