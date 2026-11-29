@@ -7,34 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
-    <nav class="bg-white border-b border-slate-200">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
-            <a href="{{ route('barbershops.index') }}" class="text-sm font-semibold text-slate-700 hover:text-amber-600">
-                ← Kembali ke Katalog
-            </a>
-
-            <div class="flex items-center gap-3">
-                @auth
-                    <span class="hidden sm:inline text-xs text-slate-600">
-                        Halo, <strong>{{ auth()->user()->name }}</strong>
-                    </span>
-                    <a href="{{ route('favorites.index') }}" class="text-xs font-semibold text-amber-700 hover:underline">
-                        Favorit Saya
-                    </a>
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="text-xs font-semibold text-slate-600 hover:text-rose-600">
-                            Keluar
-                        </button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="text-xs font-semibold text-amber-700 hover:underline">
-                        Masuk
-                    </a>
-                @endauth
-            </div>
-        </div>
-    </nav>
+    <x-header :back-url="route('barbershops.index')" />
 
     <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
         @if ($errors->any())
@@ -52,8 +25,8 @@
             <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                 <div>
                     <div class="flex flex-wrap items-center gap-2 mb-2">
-                        <span class="text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                            {{ $barbershop->category }}
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                            {{ $barbershop->category_label }}
                         </span>
                         <span class="text-sm text-slate-500">
                             Kecamatan {{ $barbershop->district?->name ?? '-' }}, Kabupaten Malang
@@ -300,12 +273,12 @@
         >
             <div class="flex items-center gap-2.5">
                 @if ($isRemoval)
-                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-200 text-rose-800 text-xs font-bold">
-                        ✕
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-200 text-rose-800">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                     </span>
                 @else
-                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-200 text-emerald-800 text-xs font-bold">
-                        ✓
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-200 text-emerald-800">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     </span>
                 @endif
                 <span>{{ session('status') }}</span>

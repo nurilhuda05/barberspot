@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\ManagerApplications\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -16,25 +15,26 @@ class ManagerApplicationForm
         return $schema
             ->components([
                 Select::make('user_id')
-                    ->label('Pemohon')
+                    ->label('Akun Pengguna')
                     ->relationship('user', 'name')
                     ->searchable()
                     ->preload()
                     ->required(),
 
-                TextInput::make('business_name')
-                    ->label('Nama Usaha / Barbershop')
+                TextInput::make('name')
+                    ->label('Nama Lengkap')
                     ->required()
                     ->maxLength(255),
 
-                Textarea::make('description')
-                    ->label('Deskripsi Singkat')
-                    ->rows(3)
-                    ->columnSpanFull(),
+                TextInput::make('phone')
+                    ->label('Nomor Telepon / WhatsApp')
+                    ->tel()
+                    ->maxLength(20)
+                    ->required(),
 
-                FileUpload::make('proof_file')
-                    ->label('Bukti Usaha')
-                    ->directory('manager-proofs')
+                Textarea::make('reason')
+                    ->label('Alasan Menjadi Pengelola')
+                    ->rows(4)
                     ->required()
                     ->columnSpanFull(),
 
@@ -47,6 +47,12 @@ class ManagerApplicationForm
                     ])
                     ->default('pending')
                     ->required(),
+
+                Textarea::make('rejection_reason')
+                    ->label('Alasan Penolakan (Jika Ditolak)')
+                    ->rows(2)
+                    ->visible(fn ($get) => $get('status') === 'rejected')
+                    ->columnSpanFull(),
 
                 Select::make('reviewed_by')
                     ->label('Diperiksa Oleh')

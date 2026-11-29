@@ -7,48 +7,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
-    <header class="bg-slate-900 text-white">
-        <div class="max-w-6xl mx-auto px-4 py-8">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <h1 class="text-2xl md:text-3xl font-bold tracking-tight">BarberSpot</h1>
-                    <p class="text-slate-300 mt-1 text-sm md:text-base">
-                        Temukan barbershop di seluruh wilayah Kabupaten Malang
-                    </p>
-                </div>
-
-                <div class="flex items-center gap-3 self-start md:self-auto">
-                    @auth
-                        <span class="text-xs sm:text-sm text-slate-200">
-                            Halo, <strong class="font-semibold text-white">{{ auth()->user()->name }}</strong>
-                        </span>
-                        <a
-                            href="{{ route('favorites.index') }}"
-                            class="inline-flex items-center justify-center rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3.5 py-2 text-sm transition"
-                        >
-                            Favorit Saya
-                        </a>
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button
-                                type="submit"
-                                class="inline-flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold px-4 py-2 text-sm transition"
-                            >
-                                Keluar
-                            </button>
-                        </form>
-                    @else
-                        <a
-                            href="{{ route('login') }}"
-                            class="inline-flex items-center justify-center rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 text-sm transition"
-                        >
-                            Masuk
-                        </a>
-                    @endauth
-                </div>
-            </div>
-
-            {{-- Form Pencarian & Filter --}}
+    <x-header>
+        {{-- Form Pencarian & Filter --}}
             <form action="{{ route('barbershops.index') }}" method="GET" class="mt-6 bg-white text-slate-800 p-4 rounded-xl shadow-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <div>
                     <label for="search" class="block text-xs font-semibold text-slate-600 mb-1">Kata Kunci</label>
@@ -78,9 +38,9 @@
                     <label for="category" class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
                     <select id="category" name="category" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
                         <option value="">Semua Kategori</option>
-                        <option value="classic" @selected(request('category') === 'classic')>Classic</option>
-                        <option value="modern" @selected(request('category') === 'modern')>Modern</option>
-                        <option value="premium" @selected(request('category') === 'premium')>Premium</option>
+                        <option value="women" @selected(request('category') === 'women')>Wanita</option>
+                        <option value="man" @selected(request('category') === 'man')>Pria</option>
+                        <option value="man and women" @selected(request('category') === 'man and women')>Wanita dan Pria</option>
                     </select>
                 </div>
 
@@ -105,13 +65,12 @@
                     </a>
                 </div>
             </form>
-        </div>
-    </header>
+    </x-header>
 
     <main class="max-w-6xl mx-auto px-4 py-8">
         <div class="flex items-center justify-between mb-6">
             <h2 class="text-lg font-bold text-slate-900">
-                Daftar Barbershop ({{ $barbershops->total() }})
+                Daftar Barbershop
             </h2>
         </div>
 

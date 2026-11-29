@@ -19,6 +19,16 @@ class Barbershop extends Model
         'verification_status',
     ];
 
+    public function getCategoryLabelAttribute(): string
+    {
+        return match ($this->category) {
+            'women' => 'Wanita',
+            'man' => 'Pria',
+            'man and women' => 'Wanita dan Pria',
+            default => $this->category ?? '-',
+        };
+    }
+
     public function owner()
     {
         return $this->belongsTo(User::class, 'owner_id');

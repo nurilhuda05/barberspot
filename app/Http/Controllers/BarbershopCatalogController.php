@@ -28,7 +28,12 @@ class BarbershopCatalogController extends Controller
                 $query->where('district_id', $request->integer('district_id'));
             })
             ->when($request->filled('category'), function ($query) use ($request) {
-                $query->where('category', $request->string('category')->toString());
+                $category = $request->string('category')->toString();
+                if (in_array($category, ['man', 'women'], true)) {
+                    $query->whereIn('category', [$category, 'man and women']);
+                } else {
+                    $query->where('category', $category);
+                }
             })
             ->when($request->filled('facility_id'), function ($query) use ($request) {
                 $query->whereHas('facilities', function ($subQuery) use ($request) {

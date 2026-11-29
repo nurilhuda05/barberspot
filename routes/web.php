@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BarbershopCatalogController;
+use App\Http\Controllers\BarbershopOwnerController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\ManagerApplicationController;
 use App\Http\Controllers\ReviewController;
 use App\Mail\EmailVerificationCodeMail;
 use App\Models\User;
@@ -68,6 +70,19 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // Alur Tahap 1: Pengajuan Menjadi Pengelola Barbershop
+    Route::get('/manager/apply', [ManagerApplicationController::class, 'create'])->name('manager.apply');
+    Route::post('/manager/apply', [ManagerApplicationController::class, 'store'])->name('manager.store');
+    Route::get('/manager/status', [ManagerApplicationController::class, 'status'])->name('manager.status');
+
+    // Alur Tahap 2: Posting Tempat Barbershop & Dashboard (Setelah Disetujui Admin)
+    Route::get('/barbershop/register', [BarbershopOwnerController::class, 'create'])->name('barbershop.register');
+    Route::post('/barbershop/register', [BarbershopOwnerController::class, 'store'])->name('barbershop.store');
+    Route::get('/barbershop/dashboard', [BarbershopOwnerController::class, 'dashboard'])->name('barbershop.dashboard');
+    Route::get('/barbershop/{barbershop}/edit', [BarbershopOwnerController::class, 'edit'])->name('barbershop.edit');
+    Route::put('/barbershop/{barbershop}', [BarbershopOwnerController::class, 'update'])->name('barbershop.update');
+    Route::delete('/barbershop-photos/{photo}', [BarbershopOwnerController::class, 'destroyPhoto'])->name('barbershop.photo.destroy');
+
     Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
     Route::post('/barbershops/{barbershop}/reviews', [ReviewController::class, 'store'])->name('barbershops.reviews.store');
     Route::post('/barbershops/{barbershop}/favorite', [FavoriteController::class, 'toggle'])->name('barbershops.favorite.toggle');

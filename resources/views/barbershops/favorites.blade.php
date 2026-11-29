@@ -7,41 +7,12 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
-    <header class="bg-slate-900 text-white">
-        <div class="max-w-6xl mx-auto px-4 py-8">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <a href="{{ route('barbershops.index') }}" class="text-xs font-semibold text-amber-400 hover:text-amber-300 transition">
-                        ← Kembali ke Katalog
-                    </a>
-                    <h1 class="text-2xl md:text-3xl font-bold tracking-tight mt-1">Barbershop Favorit Saya</h1>
-                    <p class="text-slate-300 mt-1 text-sm md:text-base">
-                        Daftar barbershop pilihan yang Anda simpan untuk dikunjungi
-                    </p>
-                </div>
-
-                <div class="flex items-center gap-3 self-start md:self-auto">
-                    <span class="text-xs sm:text-sm text-slate-200">
-                        Halo, <strong class="font-semibold text-white">{{ auth()->user()->name }}</strong>
-                    </span>
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button
-                            type="submit"
-                            class="inline-flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold px-4 py-2 text-sm transition"
-                        >
-                            Keluar
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </header>
+    <x-header :back-url="route('barbershops.index')" />
 
     <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
         <div class="flex items-center justify-between mb-6">
             <h2 class="text-lg font-bold text-slate-900">
-                Total Tersimpan ({{ $barbershops->total() }})
+                Barbershop Tersimpan
             </h2>
         </div>
 
@@ -83,12 +54,12 @@
         >
             <div class="flex items-center gap-2.5">
                 @if ($isRemoval)
-                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-200 text-rose-800 text-xs font-bold">
-                        ✕
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-200 text-rose-800">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                     </span>
                 @else
-                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-200 text-emerald-800 text-xs font-bold">
-                        ✓
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-200 text-emerald-800">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     </span>
                 @endif
                 <span>{{ session('status') }}</span>

@@ -14,10 +14,11 @@ return new class extends Migration
         Schema::create('manager_applications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->string('business_name');
-            $table->text('description')->nullable();
-            $table->string('proof_file');
+            $table->string('name');
+            $table->string('phone', 20);
+            $table->text('reason');
             $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->text('rejection_reason')->nullable();
             $table->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('reviewed_at')->nullable();
             $table->timestamps();

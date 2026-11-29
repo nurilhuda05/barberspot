@@ -25,8 +25,8 @@
     <div class="p-5 flex-1 flex flex-col justify-between">
         <div>
             <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-xs font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                    {{ $barbershop->category }}
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    {{ $barbershop->category_label }}
                 </span>
                 <span class="text-xs text-slate-500">
                     Kec. {{ $barbershop->district?->name ?? '-' }}
